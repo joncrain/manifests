@@ -6,3 +6,4 @@ icon: fa-book
 listing_link: /show/listing/manifests/manifests
 search_key: manifest_name
 badge: count
+i18n_tooltip: "Shows the distribution of Munki manifests across all clients. Each manifest is listed with the number of clients assigned to that manifest. Click on a manifest to view clients assigned to that specific manifest."

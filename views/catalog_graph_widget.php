@@ -2,7 +2,7 @@
 
     <div class="panel panel-default" id="catalog_graph-widget">
 
-        <div class="panel-heading">
+        <div class="panel-heading" data-container="body" title="Shows catalog graph information across all clients. Displays a pie chart with the count of clients for each catalog.">
 
             <h3 class="panel-title"><i class="fa fa-globe"></i>
                 <span data-i18n="manifests.widget.catalog_graph"></span>

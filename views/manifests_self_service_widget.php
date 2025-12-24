@@ -1,6 +1,6 @@
 <div class="col-lg-4 col-md-6">
 	<div class="panel panel-default" id="manifests-self-service-widget">
-		<div id="manifests-self-service-widget" class="panel-heading" data-container="body">
+		<div id="manifests-self-service-widget" class="panel-heading" data-container="body" title="Shows self-service manifest information across all clients. Each entry displays the client name and manifest information.">
 			<h3 class="panel-title"><i class="fa fa-user"></i>
 				<span data-i18n="manifests.self_service"></span>
 				<span class="counter badge"></span>

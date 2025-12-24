@@ -6,3 +6,4 @@ icon: fa-book
 listing_link: /show/listing/manifests/manifests
 search_key: catalogs
 badge: count
+i18n_tooltip: "Shows the distribution of Munki catalogs across all clients. Each catalog is listed with the number of clients using that catalog. Click on a catalog to view clients using that specific Munki catalog."

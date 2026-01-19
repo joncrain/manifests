@@ -13,8 +13,7 @@
 <h2><i class="fa fa-list-alt"></i> <span data-i18n="manifests.client_tab"></span></h2>
 
 <div id="unified-search-container" style="margin-bottom: 15px; max-width: 300px;">
-    <input type="text" class="form-control input-sm" id="unified-manifest-search" 
-           style="height: 28px; padding: 4px 8px; font-size: 12px;">
+    <input type="text" class="form-control input-sm" id="unified-manifest-search">
 </div>
 
 <script>
@@ -96,43 +95,71 @@
                 $.each(data, function(i, d) {
                     // First, collect conditional items organized by property type
                     var conditionalItemsByProp = {};
+                    
+                    // Recursive function to process conditional items (handles nested conditional_items)
+                    function processConditionalItems(conditionalArray, parentCondition) {
+                        if (!conditionalArray || !Array.isArray(conditionalArray)) {
+                            return;
+                        }
+                        
+                        for (var cond_i = 0; cond_i < conditionalArray.length; cond_i++) {
+                            var cond_item = conditionalArray[cond_i];
+                            var condition = cond_item['condition'] || '';
+                            
+                            // Build full condition path (combine parent + current condition)
+                            var fullCondition = condition;
+                            if (parentCondition && condition) {
+                                fullCondition = parentCondition + ' AND ' + condition;
+                            } else if (parentCondition) {
+                                fullCondition = parentCondition;
+                            }
+                            
+                            // Process each property in the conditional item
+                            for (var cond_prop in cond_item) {
+                                if (cond_prop === 'condition') {
+                                    continue; // Skip the condition key itself
+                                }
+                                
+                                // Handle nested conditional_items recursively
+                                if (cond_prop === 'conditional_items') {
+                                    processConditionalItems(cond_item[cond_prop], fullCondition);
+                                    continue;
+                                }
+                                
+                                if (cond_item[cond_prop] && cond_item[cond_prop] !== '' && cond_item[cond_prop] !== null) {
+                                    // Initialize array if needed
+                                    if (!conditionalItemsByProp[cond_prop]) {
+                                        conditionalItemsByProp[cond_prop] = [];
+                                    }
+                                    
+                                    // Handle both array and comma-separated string formats
+                                    var cond_items = [];
+                                    if (Array.isArray(cond_item[cond_prop])) {
+                                        cond_items = cond_item[cond_prop];
+                                    } else {
+                                        cond_items = String(cond_item[cond_prop]).split(',').map(function(item) {
+                                            return item.trim();
+                                        }).filter(function(item) {
+                                            return item.length > 0;
+                                        });
+                                    }
+                                    
+                                    // Add items with their full condition path
+                                    $.each(cond_items, function(idx, item) {
+                                        conditionalItemsByProp[cond_prop].push({
+                                            item: item,
+                                            condition: fullCondition
+                                        });
+                                    });
+                                }
+                            }
+                        }
+                    }
+                    
                     if (d.conditional_items && d.conditional_items !== '' && d.conditional_items !== null) {
                         try {
                             var conditional_items_json = JSON.parse(d.conditional_items);
-                            for (var cond_i in conditional_items_json) {
-                                var cond_item = conditional_items_json[cond_i];
-                                var condition = cond_item['condition'];
-                                
-                                // Process each property in the conditional item
-                                for (var cond_prop in cond_item) {
-                                    if (cond_prop !== 'condition' && cond_item[cond_prop] && cond_item[cond_prop] !== '' && cond_item[cond_prop] !== null) {
-                                        // Initialize array if needed
-                                        if (!conditionalItemsByProp[cond_prop]) {
-                                            conditionalItemsByProp[cond_prop] = [];
-                                        }
-                                        
-                                        // Handle both array and comma-separated string formats
-                                        var cond_items = [];
-                                        if (Array.isArray(cond_item[cond_prop])) {
-                                            cond_items = cond_item[cond_prop];
-                                        } else {
-                                            cond_items = String(cond_item[cond_prop]).split(',').map(function(item) {
-                                                return item.trim();
-                                            }).filter(function(item) {
-                                                return item.length > 0;
-                                            });
-                                        }
-                                        
-                                        // Add items with their condition
-                                        $.each(cond_items, function(idx, item) {
-                                            conditionalItemsByProp[cond_prop].push({
-                                                item: item,
-                                                condition: condition
-                                            });
-                                        });
-                                    }
-                                }
-                            }
+                            processConditionalItems(conditional_items_json, '');
                         } catch (e) {
                             console.error('Error parsing conditional_items:', e);
                         }
@@ -204,14 +231,14 @@
                                         
                                         // Style with thinner borders and tighter spacing
                                         var borderStyle = idx === 0 ? 'border-top: none;' : 'border-top: 0.5px solid rgba(0,0,0,0.1);';
-                                        var itemHtml = '<span class="list-group-item" style="padding: 1px 8px; font-size: 12px; line-height: 1.2; border-width: 0.5px; ' + borderStyle + '" data-item-text="' + 
+                                        var itemHtml = '<span class="list-group-item" style="padding: 0.5px 8px; font-size: 11px; line-height: 1.0; border-width: 0.5px; ' + borderStyle + '" data-item-text="' + 
                                             escapedItem + (escapedCondition ? ' ' + escapedCondition : '') + '">';
                                         
                                         itemHtml += itemName;
                                         
                                         // Add condition in brackets if conditional
                                         if (itemData.isConditional) {
-                                            itemHtml += ' <span style="color: #999; font-size: 11px; font-style: italic;">[' + 
+                                            itemHtml += ' <span class="text-muted" style="font-style: italic;">[' + 
                                                 $('<div>').text(itemData.condition).html() + ']</span>';
                                         }
                                         
@@ -226,7 +253,7 @@
                                         labelKey = 'manifests.user_installs';
                                     }
                                     
-                                    rows = rows + '<tr><th style="width: 20%;">' + i18n.t(labelKey) + '</th><td style="padding: 5px;">' + listHtml + '</td></tr>';
+                                    rows = rows + '<tr><th style="width: 20%;">' + i18n.t(labelKey) + '</th><td style="padding: 3px;">' + listHtml + '</td></tr>';
                                 }
                             } else {
                                 rows = rows + '<tr><th style="width: 20%;">' + i18n.t('manifests.' + prop) + '</th><td>' + d[prop] + '</td></tr>';

@@ -1,4 +1,3 @@
-icon: fa-layer-group
 client_tabs:
     manifests-tab:
         view: manifests_tab

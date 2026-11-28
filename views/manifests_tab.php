@@ -27,17 +27,7 @@
 }
 </style>
 
-<div id="lister" style="font-size: large; float: right;">
-    <a href="/show/listing/manifests/manifests" title="List">
-        <i class="btn btn-default tab-btn fa fa-list-alt"></i>
-    </a>
-</div>
-<div id="report_btn" style="font-size: large; float: right;">
-    <a href="/show/report/manifests/manifests" title="Report">
-        <i class="btn btn-default tab-btn fa fa-bar-chart-o"></i>
-    </a>
-</div>
-<h2><i class="fa fa-layer-group"></i> <span data-i18n="manifests.client_tab"></span></h2>
+<h2><span data-i18n="manifests.client_tab"></span></h2>
 
 <div id="unified-search-container" style="margin-bottom: 15px; max-width: 300px;">
     <input type="text" class="form-control input-sm" id="unified-manifest-search">

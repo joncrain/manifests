@@ -1,18 +1,69 @@
 <?php
 
 /** @var \Illuminate\Database\Eloquent\Factory $factory */
-$factory->define(Manifests_model::class, function (Faker\Generator $faker) {
-    return [
-        'manifest_name' => json_encode(['office' => 1, 'lab' => 1, 'department' => 1]),
-        'catalogs' => json_encode(['production' => 1, 'staging' => 1, 'testing' => 1]),
-        'included_manifests' => json_encode(['office' => 1, 'lab' => 1, 'department' => 1]),
-        'managed_installs' => json_encode(['Microsoft Office' => 1, 'Garageband' => 1]),
-        'managed_uninstalls' => json_encode(['iMovie' => 1, 'Pages' => 1]),
-        'optional_installs' => json_encode(['Cisco Jabber' => 1, 'Zoom' => 1]),
-        'managed_updates' => json_encode(['Dropbox' => 1, 'Google Chrome' => 1]),
-        'featured_items' => json_encode(['Adobe Creative Cloud' => 1, 'MunkiReport' => 1]),
-        'condition_check' => json_encode(['os_vers_minor >= 13 AND os_vers_patch >= 4' => 1, 'os_vers_minor < 15' => 1]),
-        'conditional_items' => json_encode(['Final Cut Pro' => 1, 'FileMaker' => 1]),
-        'display_name' => json_encode(['Office Manifest' => 1, 'Lab Manifest' => 1, 'Department Manifest' => 1]),
+$factory->define(Manifests_model::class, function (Faker\Generator $faker, array $attributes = []) {
+    static $rowIndex = [];
+
+    // Match processor output: plain strings + implode(", ", ...) lists; conditional_items as JSON.
+    $templates = [
+        [
+            'manifest_name' => 'site_default',
+            'display_name' => 'Site Default',
+            'catalogs' => 'production',
+            'included_manifests' => 'base',
+            'managed_installs' => 'GoogleChrome, Firefox, Slack, Zoom, munkireport, munkitools',
+            'managed_uninstalls' => '',
+            'optional_installs' => 'VLC, Visual Studio Code, The Unarchiver',
+            'managed_updates' => 'GoogleChrome, Firefox, Slack, Zoom',
+            'featured_items' => 'GoogleChrome, Slack',
+            'condition_check' => '',
+            'conditional_items' => json_encode([
+                [
+                    'condition' => 'os_vers_minor >= 14',
+                    'managed_installs' => ['Microsoft Office'],
+                    'optional_installs' => ['AdobeAcrobatDC'],
+                ],
+            ]),
+        ],
+        [
+            'manifest_name' => 'base',
+            'display_name' => 'Base manifest',
+            'catalogs' => '',
+            'included_manifests' => '',
+            'managed_installs' => 'munkireport, munkitools, munkitools_core, munkitools_launchd',
+            'managed_uninstalls' => '',
+            'optional_installs' => 'Firefox, GoogleChrome, VLC, Slack, Zoom, TeamViewer',
+            'managed_updates' => 'Firefox, GoogleChrome, VLC, Slack, Zoom',
+            'featured_items' => '',
+            'condition_check' => '',
+            'conditional_items' => json_encode([
+                [
+                    'condition' => 'os_vers_minor > 11',
+                    'optional_installs' => ['1Password', 'BBEdit'],
+                ],
+            ]),
+        ],
+        [
+            'manifest_name' => 'office',
+            'display_name' => 'Office Manifest',
+            'catalogs' => 'production, staging',
+            'included_manifests' => 'base',
+            'managed_installs' => 'Microsoft Office, Microsoft Excel, Microsoft Word, OneDrive',
+            'managed_uninstalls' => 'iMovie',
+            'optional_installs' => 'Microsoft Teams, Skype for Business',
+            'managed_updates' => 'Microsoft Office, OneDrive',
+            'featured_items' => 'Microsoft Office',
+            'condition_check' => '',
+            'conditional_items' => '',
+        ],
     ];
+
+    $serial = $attributes['serial_number'] ?? '_default';
+    if (! isset($rowIndex[$serial])) {
+        $rowIndex[$serial] = 0;
+    }
+    $i = $rowIndex[$serial] % count($templates);
+    $rowIndex[$serial]++;
+
+    return $templates[$i];
 });

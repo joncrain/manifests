@@ -36,7 +36,10 @@
     "client_tab": "Munki Manifests",
     "managed_installs": "Managed Installs",
     "no_managed_installs": "No Managed Installs",
+    "user_installs": "User Installs",
     "condition_check": "Condition",
     "conditional_items": "Conditional Items",
-    "no_data": "No manifest data"
+    "no_data": "No manifest data",
+    "search": "Search...",
+    "search_all": "Search all items..."
 }

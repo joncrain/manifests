@@ -2,7 +2,7 @@
 
     <div class="panel panel-default" id="catalog_graph-widget">
 
-        <div class="panel-heading">
+        <div class="panel-heading" data-container="body" title="Munki catalog usage as a pie chart.">
 
             <h3 class="panel-title"><i class="fa fa-globe"></i>
                 <span data-i18n="manifests.widget.catalog_graph"></span>

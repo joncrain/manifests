@@ -6,3 +6,4 @@ icon: fa-book
 listing_link: /show/listing/manifests/manifests
 search_key: manifest_name
 badge: count
+i18n_tooltip: "Munki manifest assignment distribution."

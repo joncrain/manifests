@@ -1,6 +1,6 @@
 <div class="col-lg-4 col-md-6">
 	<div class="panel panel-default" id="manifests-self-service-widget">
-		<div id="manifests-self-service-widget" class="panel-heading" data-container="body">
+		<div id="manifests-self-service-widget" class="panel-heading" data-container="body" title="Shows self-service manifest information across all clients. Each entry displays the client name and manifest information.">
 			<h3 class="panel-title"><i class="fa fa-user"></i>
 				<span data-i18n="manifests.self_service"></span>
 				<span class="counter badge"></span>
@@ -24,8 +24,8 @@
 				scrollBox
 					.append($('<a>')
 						.addClass('list-group-item')
-						.attr('href', appUrl + '/show/listing/manifests/manifests/#' + obj.serial_number)
-						.append(obj.computer_name))
+						.attr('href', appUrl + '/show/listing/manifests/manifests/#' + encodeURIComponent(String(obj.serial_number || '')))
+						.text(String(obj.computer_name || '')))
 
 			});
 
